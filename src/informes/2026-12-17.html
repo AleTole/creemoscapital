@@ -1,0 +1,1131 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Informe Multi-Activo - 17 Dic 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          navy:  { 900: '#050d1a', 800: '#0a1628', 700: '#0f2040', 600: '#153060' },
+          sky:   { 400: '#00d4ff', 500: '#00b8e0', 600: '#0099cc' },
+          gold:  { 400: '#fbbf24', 500: '#f59e0b' },
+          long:  '#22c55e',
+          short: '#ef4444',
+        },
+        fontFamily: {
+          sans:    ['Inter', 'system-ui', 'sans-serif'],
+          display: ['Space Grotesk', 'system-ui', 'sans-serif'],
+        },
+      }
+    }
+  }
+</script>
+<style>
+  :root{
+    --bg:#051828; --panel:#050e1c; --border:rgba(0,212,255,0.38);
+    --gold:#00d4ff; --green:#22c55e; --red:#ef4444;
+    --text:#e2e8f0; --muted:#64748b;
+  }
+  *{box-sizing:border-box;}
+  body{background:var(--bg);color:var(--text);font-family:'Segoe UI',Arial,sans-serif;margin:0;padding:24px;}
+  .wrap{max-width:740px;margin:0 auto;}
+  h1{color:var(--gold);font-size:22px;margin-bottom:2px;}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px;}
+  .brand{display:grid;grid-template-columns:auto 1fr;column-gap:14px;row-gap:4px;align-items:center;margin-bottom:14px;}
+  .brand>div{display:contents;}
+  .brand img{grid-row:1 / span 2;width:88px;height:88px;border-radius:12px;border:1px solid var(--border);}
+  .brand h1{margin:0;grid-column:2;align-self:end;}
+  .brand .sub{margin:0;grid-column:2;align-self:start;}
+  @media (min-width:1000px){.wrap{max-width:900px;} body{padding:32px;}}
+  @media (max-width:520px){
+    body{padding:14px;}
+    .brand{row-gap:8px;}
+    .brand img{grid-row:1;width:56px;height:56px;}
+    .brand h1{font-size:18px;align-self:center;}
+    .brand .sub{grid-column:1 / -1;}
+  }
+  .cat-label{color:var(--gold);font-size:11px;text-transform:uppercase;letter-spacing:1px;margin:14px 0 6px 0;font-weight:700;}
+  .tabs{display:flex;gap:6px;margin-bottom:4px;flex-wrap:wrap;}
+  .tab-btn{flex:1;min-width:56px;background:var(--panel);border:1px solid var(--border);color:var(--muted);padding:9px 3px;border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;text-align:center;transition:.15s;}
+  .tab-btn.active{color:var(--bg);background:var(--gold);border-color:var(--gold);}
+  .panel{display:none;}
+  .panel.active{display:block;}
+  .allpanels{margin-top:16px;}
+  .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:16px 18px;margin-bottom:14px;}
+  .card h2{font-size:14px;color:var(--gold);margin:0 0 8px 0;text-transform:uppercase;letter-spacing:.5px;}
+  .price{font-size:28px;font-weight:700;color:var(--green);}
+  .price.down{color:var(--red);}
+  ul{margin:6px 0 0 0;padding-left:18px;font-size:14px;line-height:1.5;}
+  .zone{border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:13px;}
+  .zone-supply{background:rgba(240,98,95,.1);border:1px solid rgba(240,98,95,.35);}
+  .zone-demand{background:rgba(62,207,142,.1);border:1px solid rgba(62,207,142,.35);}
+  .zone b{display:block;font-size:14px;margin-bottom:2px;}
+  .risk h2{color:var(--red);}
+  .tag-r{color:var(--red);}
+  .tag-g{color:var(--green);}
+  .intraday{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .lvl{background:rgba(255,255,255,.03);border:1px solid var(--border);border-radius:8px;padding:8px 10px;font-size:13px;}
+  .lvl b{display:block;font-size:14px;}
+  .pivot-wrap{display:flex;flex-direction:column;align-items:center;gap:10px;margin-bottom:10px;}
+  .pivot-pp{background:rgba(232,184,75,.1);border:1px solid rgba(232,184,75,.45);border-radius:10px;padding:10px 20px;text-align:center;}
+  .pivot-pp span{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;}
+  .pivot-pp b{font-size:22px;color:var(--gold);}
+  .pivot-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;width:100%;}
+  .note{background:rgba(255,255,255,.03);border:1px dashed var(--border);border-radius:8px;padding:8px 12px;font-size:12px;color:var(--muted);margin:10px 0 0 0;}
+  .foot{color:var(--muted);font-size:11px;text-align:center;margin-top:18px;}
+
+  /* ---- Integracion con creemoscapital.com (navbar/ticker/footer) ---- */
+  #navbar {
+    transition: background 0.3s ease, box-shadow 0.3s ease;
+    background: rgba(5,13,26,0.97);
+    box-shadow: 0 1px 20px rgba(0,0,0,0.5);
+  }
+  .nav-link {
+    font-size: 0.8rem; letter-spacing: 0.1em; text-transform: uppercase;
+    color: rgba(226,232,240,0.7); text-decoration: none; transition: color 0.2s;
+  }
+  .nav-link:hover, .nav-link.active { color: #00d4ff; }
+  .nav-cta {
+    display: inline-flex; align-items: center; justify-content: center; text-align: center;
+    padding: 0.5rem 1.25rem; background: linear-gradient(135deg,#22c55e,#15803d);
+    color: #04160c !important; font-weight: 700; font-size: 0.8rem; text-transform: uppercase;
+    letter-spacing: 0.04em; border-radius: 999px; text-decoration: none;
+    box-shadow: 0 0 16px rgba(34,197,94,0.45); transition: transform 0.2s, box-shadow 0.2s;
+    animation: ctaPulse 2s ease-in-out infinite;
+  }
+  .nav-cta:hover { transform: translateY(-1px); box-shadow: 0 0 24px rgba(34,197,94,0.65); }
+  @keyframes ctaPulse {
+    0%, 100% { box-shadow: 0 0 16px rgba(34,197,94,0.45); }
+    50%      { box-shadow: 0 0 28px rgba(34,197,94,0.9); }
+  }
+  .nav-academy {
+    display: inline-flex; align-items: center; gap: 0.4rem; padding: 0.4rem 1rem;
+    background: linear-gradient(135deg, rgba(0,212,255,0.18), rgba(99,102,241,0.18));
+    border: 1px solid rgba(0,212,255,0.55); border-radius: 999px; color: #00d4ff !important;
+    font-size: 0.78rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+    text-decoration: none; box-shadow: 0 0 14px rgba(0,212,255,0.3);
+    transition: transform 0.2s, box-shadow 0.2s, border-color 0.2s;
+  }
+  .nav-academy:hover { transform: translateY(-1px); border-color: #00d4ff; box-shadow: 0 0 22px rgba(0,212,255,0.55); }
+
+  @keyframes tickerScroll { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  #okx-ticker-items:hover { animation-play-state: paused; }
+  .okx-item  { display:inline-flex;align-items:center;gap:0.45rem;padding:0 1.1rem; }
+  .okx-name  { font-size:0.72rem;letter-spacing:0.06em;color:#64748b;font-weight:500; }
+  .okx-price { font-size:0.8rem;font-family:'Space Grotesk',sans-serif;font-weight:600;color:#e2e8f0; }
+  .okx-pct   { font-size:0.72rem;font-weight:600; }
+  .okx-pos   { color:#22c55e; }
+  .okx-neg   { color:#ef4444; }
+  .okx-sep   { color:#1e3a5f;font-size:1rem;padding:0 0.25rem; }
+
+  body {
+    padding-top: 28px; padding-bottom: 28px; font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+    background:
+      radial-gradient(ellipse at 15% 0%, rgba(0,212,255,0.14) 0%, transparent 55%),
+      radial-gradient(ellipse at 85% 10%, rgba(99,102,241,0.12) 0%, transparent 50%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  h1, .cat-label, .card h2 { font-family: 'DM Sans', 'Inter', sans-serif; }
+
+  /* ---- Titulo = fecha ---- */
+  .brand h1{
+    background:linear-gradient(135deg,#f1f5f9,#b9e8ff 60%,var(--gold));
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    font-size:clamp(1.7rem,3vw,2.3rem); font-weight:700; letter-spacing:-0.01em;
+  }
+  .brand .ic-year{
+    font-size:0.62em; font-weight:600; letter-spacing:0;
+    background:none; -webkit-text-fill-color:#94a3b8; color:#94a3b8;
+  }
+  .brand .sub{
+    font-size:0.92rem; font-weight:600; color:#cbd5e1; margin-top:10px;
+    line-height:1.6; max-width:900px;
+    border-left:3px solid rgba(0,212,255,0.5); padding-left:12px;
+  }
+
+  /* ---- Layout: sidebar de categorias (acordeon) + contenido ---- */
+  .wrap{ max-width:740px; }
+  .ic-layout{ display:block; }
+  .ic-content{ min-width:0; }
+
+  .ic-cat-tabs{
+    display:flex; flex-direction:column; gap:4px; margin-bottom:20px;
+    background:linear-gradient(160deg,#061325,var(--panel) 55%);
+    border:1px solid var(--border); border-radius:16px; padding:10px;
+  }
+  .ic-cat-item{ border-radius:10px; }
+  .ic-cat-btn{
+    position:relative; width:100%; display:flex; align-items:center; justify-content:space-between; gap:8px;
+    text-align:left; border-radius:10px; border:1px solid transparent;
+    background:transparent; color:#94a3b8; font-size:0.8rem; font-weight:700;
+    letter-spacing:0.03em; text-transform:uppercase; cursor:pointer; padding:0.7rem 0.9rem;
+    transition:background .18s,color .18s,border-color .18s;
+  }
+  .ic-cat-btn:hover{ background:rgba(0,212,255,0.08); color:#e2e8f0; }
+  .ic-cat-item.open .ic-cat-btn{
+    background:linear-gradient(135deg, rgba(0,212,255,0.18), rgba(99,102,241,0.18));
+    color:var(--gold); border-color:rgba(0,212,255,0.45);
+  }
+  .ic-cat-chevron{ font-size:0.7rem; opacity:0.55; transition:transform .2s; flex-shrink:0; }
+  .ic-cat-item.open .ic-cat-chevron{ transform:rotate(90deg); }
+  .ic-cat-name{ display:block; }
+  .ic-cat-assets-preview{
+    display:block; font-size:0.65rem; font-weight:500; letter-spacing:0.01em;
+    text-transform:none; color:#64748b; margin-top:2px;
+  }
+  .ic-cat-item.open .ic-cat-assets-preview{ display:none; }
+
+  .ic-cat-assets-list{ display:none; flex-direction:column; gap:2px; padding:4px 4px 8px 14px; }
+  .ic-cat-item.open .ic-cat-assets-list{ display:flex; }
+  .ic-cat-assets-list .tab-btn{
+    text-align:left; border-radius:8px; background:transparent; border:1px solid transparent;
+    color:#94a3b8; cursor:pointer; padding:0.45rem 0.75rem;
+  }
+  .ic-cat-assets-list .tab-btn:hover{ background:rgba(0,212,255,0.08); transform:none; }
+  .ic-cat-assets-list .tab-btn.active{
+    background:linear-gradient(135deg,var(--gold),#0099cc);
+    box-shadow:0 0 12px rgba(0,212,255,0.35); transform:none;
+  }
+  .ic-asset-code{
+    display:block; font-size:0.78rem; font-weight:700; letter-spacing:0.02em;
+    text-transform:uppercase; color:inherit;
+  }
+  .ic-asset-name{
+    display:block; font-size:0.64rem; font-weight:500; color:#64748b; margin-top:1px;
+  }
+  .ic-cat-assets-list .tab-btn.active .ic-asset-name{ color:rgba(4,18,28,0.65); }
+
+  .ic-cat-group{ display:none; }
+  .ic-cat-group.active{ display:block; }
+
+  /* ---- Panel de un activo: grilla compacta, 2 filas de 3 cards ---- */
+  .panel.active{ display:flex; flex-direction:column; gap:12px; }
+  .card{ margin-bottom:0 !important; padding:13px 15px !important; }
+  .card h2{ font-size:12px !important; margin-bottom:6px !important; }
+  .price{ font-size:22px !important; }
+  .pivot-pp b{ font-size:17px !important; }
+  .lvl{ padding:7px 9px !important; }
+  .lvl b{ font-size:13px !important; }
+  .zone{ padding:7px 10px !important; margin-bottom:6px !important; font-size:12px !important; }
+  .card ul{ font-size:12.5px !important; line-height:1.45 !important; }
+  .card .sub{ font-size:12px !important; border:none !important; padding-left:0 !important; font-weight:400 !important; color:#94a3b8 !important; }
+
+  /* ---- Pivote compacto en una fila ---- */
+  .pivot-wrap{ flex-direction:column !important; align-items:stretch !important; gap:8px !important; }
+  .pivot-pp{ flex-shrink:0; display:flex; flex-direction:row; align-items:center; justify-content:center; gap:10px; padding:6px 12px !important; }
+  .pivot-grid{ grid-template-columns:repeat(4,1fr) !important; width:100%; gap:6px !important; }
+
+  /* Sidebar fijo pegado a la ventana + contenido centrado, en pantallas grandes */
+  @media (min-width:900px){
+    body{ padding-left:276px; }
+    .wrap{ max-width:none; margin:0; }
+    .ic-content{ max-width:1320px; margin:0 auto; padding-left:8px; }
+
+    .ic-cat-tabs{
+      position:fixed; left:0; top:110px; bottom:0; width:258px; z-index:20;
+      margin-bottom:0; overflow-y:auto; border-radius:0;
+      border-right:1px solid var(--border);
+      padding:20px 12px; box-shadow:6px 0 30px rgba(0,0,0,0.35);
+    }
+    .ic-cat-item.open .ic-cat-btn::before{
+      content:''; position:absolute; left:-10px; top:50%; transform:translateY(-50%);
+      width:4px; height:60%; border-radius:4px;
+      background:linear-gradient(180deg,var(--gold),#6366f1);
+    }
+
+    /* 3 columnas -> 6 cards caen en 2 filas parejas, en vez de 1 columna larga */
+    .panel.active{
+      display:grid; grid-template-columns:repeat(3,1fr); grid-auto-rows:min-content; gap:12px;
+    }
+    .ic-panel-left, .ic-panel-right{ display:contents; }
+  }
+  @media (min-width:1500px){
+    .ic-content{ max-width:1500px; }
+  }
+
+  /* ---- Cards con borde degradado estilo Academy ---- */
+  .card{ position:relative; overflow:hidden; transition:border-color .2s, box-shadow .2s; }
+  .card::before{
+    content:''; position:absolute; inset:-1px; border-radius:10px; padding:1px;
+    background:linear-gradient(135deg, rgba(0,212,255,0.35), rgba(99,102,241,0.25), rgba(0,212,255,0.35));
+    -webkit-mask:linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite:xor; mask-composite:exclude;
+    opacity:0; transition:opacity .25s; pointer-events:none;
+  }
+  .card:hover::before{ opacity:1; }
+  .card:hover{border-color:rgba(0,212,255,0.55);box-shadow:0 6px 22px rgba(0,184,224,0.12);}
+
+  .brand{grid-template-columns:1fr !important;}
+  .brand h1, .brand .sub{grid-column:1 !important;}
+
+  @media (max-width:480px){
+    body{padding:14px;padding-top:14px;}
+    h1{font-size:19px;}
+    .sub{font-size:13px !important;}
+    .price{font-size:24px;}
+    .cat-label{font-size:10px;}
+    .card{padding:13px 14px;}
+    .card h2{font-size:12px;}
+    .pivot-wrap{ flex-direction:column !important; }
+    .pivot-grid{ grid-template-columns:1fr 1fr !important; }
+    .pivot-pp{padding:8px 14px;}
+    .pivot-pp b{font-size:19px;}
+    .intraday, .pivot-grid{gap:6px !important;}
+    .lvl{padding:7px 8px;font-size:12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <div>
+    <h1>Jueves 17 de diciembre<span class="ic-year"> 2026</span></h1>
+    <div class="sub">Miércoles 16 dic: rebote de chips en Wall Street, pero con dólar y yields al alza: Dow +0.42% (47,914; corta 5 caídas seguidas), S&amp;P +1.16% (6,973), Nasdaq Comp. +1.48% (23,448), Russell +0.82% (2,606); 10Y 4.91% (+6.8 pb); probabilidad de otra subida de la Fed en enero ~81% · Oro se hunde -2.7% a ~$3,639 (Comex feb.) y plata -3.6% a ~$41.8 (mínimos de varias semanas), con DXY en máx. de 21 meses 106.35 (+0.5%) · Petróleo rebota fuerte por ataques a petroleros en Ormuz y un descenso de inventarios de EE. UU. (-2.1 M vs +0.86 M esperado): WTI (ene.) $78.34 (+2.97%) y Brent (feb.) $86.18 (+3.62%); la IEA ve superávit de 2.5 M b/d en 2027 · Cripto: BTC ~$43,400 (-3.7%; mín. ~$42.5K; -28% en diciembre; Strategy bajo presión) y ETH ~$1,340 · Divisas: EUR/USD 1.0668 (nuevo mínimo del año), USD/JPY 162.23, GBP/USD ~1.275 est. (IPC del Reino Unido: 3.6% a/a, -0.3% m/m, más suave de lo esperado) · Europa (cierre estimado): DAX ~24,950 y FTSE ~10,560, quinta sesión a la baja del Stoxx 600; Nikkei ~58,033 (aprox., fuentes difieren) · Hoy jueves 17: BoE (hike de 25 pb a 4.25% esperado) y BCE (hike de 25 pb esperado; más subidas descontadas hasta junio de 2027); viernes 18: BoJ y vencimiento trimestral (triple witching) · Cierres de US100, DAX, FTSE, Nikkei, natgas, ETH, divisas, BTC y casi todos los máx./mín.: estimados.</div>
+    </div>
+  </div>
+
+                                <div class="ic-layout">
+<nav class="ic-cat-tabs">
+<div class="ic-cat-item open" data-cat="metales">
+  <button class="ic-cat-btn" data-cat="metales">
+    <span><span class="ic-cat-name">Metales</span><span class="ic-cat-assets-preview">Oro, Plata</span></span>
+    <span class="ic-cat-chevron">&#9656;</span>
+  </button>
+  <div class="ic-cat-assets-list">
+    <div class="tab-btn active" data-tab="xau"><span class="ic-asset-code">XAU</span><span class="ic-asset-name">Oro</span></div>
+    <div class="tab-btn" data-tab="xag"><span class="ic-asset-code">XAG</span><span class="ic-asset-name">Plata</span></div>
+  </div>
+</div>
+<div class="ic-cat-item" data-cat="cripto">
+  <button class="ic-cat-btn" data-cat="cripto">
+    <span><span class="ic-cat-name">Cripto</span><span class="ic-cat-assets-preview">Bitcoin, Ethereum</span></span>
+    <span class="ic-cat-chevron">&#9656;</span>
+  </button>
+  <div class="ic-cat-assets-list">
+    <div class="tab-btn" data-tab="btc"><span class="ic-asset-code">BTC</span><span class="ic-asset-name">Bitcoin</span></div>
+    <div class="tab-btn" data-tab="eth"><span class="ic-asset-code">ETH</span><span class="ic-asset-name">Ethereum</span></div>
+  </div>
+</div>
+<div class="ic-cat-item" data-cat="energia">
+  <button class="ic-cat-btn" data-cat="energia">
+    <span><span class="ic-cat-name">Energía</span><span class="ic-cat-assets-preview">Petroleo WTI, Petroleo Brent, Gas Natural</span></span>
+    <span class="ic-cat-chevron">&#9656;</span>
+  </button>
+  <div class="ic-cat-assets-list">
+    <div class="tab-btn" data-tab="wti"><span class="ic-asset-code">WTI</span><span class="ic-asset-name">Petroleo WTI</span></div>
+    <div class="tab-btn" data-tab="brent"><span class="ic-asset-code">BRENT</span><span class="ic-asset-name">Petroleo Brent</span></div>
+    <div class="tab-btn" data-tab="natgas"><span class="ic-asset-code">NATGAS</span><span class="ic-asset-name">Gas Natural</span></div>
+  </div>
+</div>
+<div class="ic-cat-item" data-cat="indices">
+  <button class="ic-cat-btn" data-cat="indices">
+    <span><span class="ic-cat-name">Índices</span><span class="ic-cat-assets-preview">Dow Jones, S&P 500, Nasdaq 100, DAX Alemania, FTSE 100, Nikkei 225</span></span>
+    <span class="ic-cat-chevron">&#9656;</span>
+  </button>
+  <div class="ic-cat-assets-list">
+    <div class="tab-btn" data-tab="us30"><span class="ic-asset-code">US30</span><span class="ic-asset-name">Dow Jones</span></div>
+    <div class="tab-btn" data-tab="sp500"><span class="ic-asset-code">SP500</span><span class="ic-asset-name">S&P 500</span></div>
+    <div class="tab-btn" data-tab="us100"><span class="ic-asset-code">US100</span><span class="ic-asset-name">Nasdaq 100</span></div>
+    <div class="tab-btn" data-tab="dax"><span class="ic-asset-code">DAX</span><span class="ic-asset-name">DAX Alemania</span></div>
+    <div class="tab-btn" data-tab="uk100"><span class="ic-asset-code">UK100</span><span class="ic-asset-name">FTSE 100</span></div>
+    <div class="tab-btn" data-tab="japan225"><span class="ic-asset-code">JAPAN225</span><span class="ic-asset-name">Nikkei 225</span></div>
+  </div>
+</div>
+<div class="ic-cat-item" data-cat="divisas">
+  <button class="ic-cat-btn" data-cat="divisas">
+    <span><span class="ic-cat-name">Divisas</span><span class="ic-cat-assets-preview">Indice Dolar, Euro/Dolar, Libra/Dolar, Dolar/Yen</span></span>
+    <span class="ic-cat-chevron">&#9656;</span>
+  </button>
+  <div class="ic-cat-assets-list">
+    <div class="tab-btn" data-tab="dxy"><span class="ic-asset-code">DXY</span><span class="ic-asset-name">Indice Dolar</span></div>
+    <div class="tab-btn" data-tab="eurusd"><span class="ic-asset-code">EURUSD</span><span class="ic-asset-name">Euro/Dolar</span></div>
+    <div class="tab-btn" data-tab="gbpusd"><span class="ic-asset-code">GBPUSD</span><span class="ic-asset-name">Libra/Dolar</span></div>
+    <div class="tab-btn" data-tab="usdjpy"><span class="ic-asset-code">USDJPY</span><span class="ic-asset-name">Dolar/Yen</span></div>
+  </div>
+</div>
+</nav>
+<div class="ic-content">
+<div class="ic-cat-group active" data-cat="metales">
+  <div class="allpanels">
+<!-- XAU -->
+  <div class="panel active" id="xau">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~$3,639</div>
+      <div class="sub">-2.7% (~$3,639; Comex feb. $3,638.80; spot ~$3,640-3,670): se hunde con el dólar en máx. de 21 meses (106.35) y yields al alza (10Y 4.91%); pierde $3,700 y los mínimos del viernes ($3,641). Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$3,663</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$3,773</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$3,706</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$3,596</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$3,553</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$3,748</b>R2 / máx. del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$3,730</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$3,620</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$3,571</b>S2 / mín. previo</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$3,690-3,748</b>Oferta ($3,700 perdido y máx. del lunes).</div>
+      <div class="zone zone-supply"><b class="tag-r">$3,732-3,805</b>Oferta mayor (ex-soporte $3,732).</div>
+      <div class="zone zone-demand"><b class="tag-g">$3,600-3,640</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">$3,500-3,571</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo $3,700; &lt; $3,620 abre $3,571; &gt; $3,748 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $3,748 neutraliza; &lt; $3,500 abre $3,400.</li><li><span class="tag-r">Riesgo:</span> BoE/BCE jueves, BoJ viernes, dólar y yields, Fed (81% hike enero); máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- XAG -->
+  <div class="panel" id="xag">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">$41.77</div>
+      <div class="sub">-3.6% ($41.77; Comex mar.): mínimo de varias semanas, bajo $42; cae más que el oro con el dólar fuerte. Máx./mín. estimados: valida en tu plataforma.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$42.16</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$43.86</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$42.81</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$41.11</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$40.46</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$43.70</b>R2 / máx. del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$43.20</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$41.50</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$40.00</b>S2 / $40</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$42.80-43.70</b>Oferta (ex-soporte $42 y $43).</div>
+      <div class="zone zone-demand"><b class="tag-g">$41.30-41.80</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">$39.50-41.30</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo $42.8; &lt; $41.5 abre $40; &gt; $43.2 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $43.70 neutraliza; &lt; $39.50 abre $38.</li><li><span class="tag-r">Riesgo:</span> Beta 2x del oro, dólar en máx. de 21 meses, yields; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+  </div>
+</div>
+
+<div class="ic-cat-group" data-cat="cripto">
+  <div class="allpanels">
+<!-- BTC -->
+  <div class="panel" id="btc">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~$43,400</div>
+      <div class="sub">~$43,400 est. (-3.7%; ticker $43,316; mín. ~$42,500; -28% en diciembre): nuevo mínimo desde el 6-7 dic. con DXY 106+ y presión sobre Strategy; vela sin cerrar. Cifras aprox.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$43,600</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$46,100</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$44,800</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$42,300</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$41,100</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$46,300</b>R2 / máx. del martes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$45,000</b>R1 / $45K</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$42,500</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$40,800</b>S2 / mín. del 6-7 dic</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$45,000-46,300</b>Oferta ($45K perdido y máx. del martes).</div>
+      <div class="zone zone-supply"><b class="tag-r">$47,500-48,750</b>Oferta mayor.</div>
+      <div class="zone zone-demand"><b class="tag-g">$42,500-43,300</b>Soporte inmediato (mín. del miércoles).</div>
+      <div class="zone zone-demand"><b class="tag-g">$40,800-42,500</b>Demanda mayor (mín. del fin de semana previo).</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo $45K; &lt; $42.5K abre $40.8K; &gt; $46.3K neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $47,500 neutraliza; &lt; $40,800 abre $36,000.</li><li><span class="tag-r">Riesgo:</span> BoE/BCE jueves, BoJ/vencimiento viernes, dólar, Strategy, liquidaciones; vela sin cerrar.</li></ul></div>
+</div>
+</div>
+<!-- ETH -->
+  <div class="panel" id="eth">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~$1,340</div>
+      <div class="sub">~$1,340 est. (fuentes $1,333-1,368): sigue debilitándose con BTC y el dólar; mín. de 52 semanas ~$1,245 a ~7% por debajo. Cifras aprox.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$1,350</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$1,440</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$1,390</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$1,300</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$1,260</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$1,420</b>R2 / máx. del martes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$1,400</b>R1</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$1,310</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$1,245</b>S2 / mín. de 52 sem.</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$1,400-1,450</b>Oferta.</div>
+      <div class="zone zone-demand"><b class="tag-g">$1,300-1,330</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">$1,245-1,300</b>Demanda mayor (mín. de 52 sem.).</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo $1,400; &lt; $1,310 abre $1,245; &gt; $1,420 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $1,480 neutraliza; &lt; $1,245 abre $1,100.</li><li><span class="tag-r">Riesgo:</span> BTC, dólar, salidas de staking, BCE/BoE/BoJ; cifras estimadas.</li></ul></div>
+</div>
+</div>
+  </div>
+</div>
+
+<div class="ic-cat-group" data-cat="energia">
+  <div class="allpanels">
+<!-- WTI -->
+  <div class="panel" id="wti">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">$78.34</div>
+      <div class="sub">$78.34 (ene.; +2.97%; martes $76.08): rebota por ataques a petroleros en Ormuz y un descenso de inventarios de EE. UU. (-2.1 M); el superávit 2027 de la IEA (2.5 M b/d) limita. Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$77.68</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$80.58</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$79.46</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$76.56</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$74.78</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$79.00</b>R2 / ex-soporte</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$78.80</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$75.90</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$73.00</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$78.80-81.90</b>Oferta (ex-soporte y cierre del jueves previo).</div>
+      <div class="zone zone-demand"><b class="tag-g">$75.50-76.50</b>Soporte inmediato (mín. de 4 meses).</div>
+      <div class="zone zone-demand"><b class="tag-g">$72.00-75.50</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Neutral-bajista — rebote bajo $79; &gt; $79.0 apunta a $81.9; &lt; $75.9 abre $73.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $81.90 neutraliza el sesgo bajista; &lt; $72.00 abre $70.</li><li><span class="tag-r">Riesgo:</span> Ormuz/Irán (ataques a petroleros), inventarios, IEA, dólar; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- BRENT -->
+  <div class="panel" id="brent">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">$86.18</div>
+      <div class="sub">$86.18 (feb.; +3.62%; martes $83.17): rebota con fuerza sobre $85 por ataques a petroleros en el Golfo y descenso de inventarios de EE. UU.; la IEA y la demanda débil limitan. Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$85.26</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$88.86</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$87.52</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$83.92</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$81.66</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$87.50</b>R2 / ex-soporte</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$86.60</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$83.00</b>S1 / mín. del martes</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$80.00</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$86.60-88.00</b>Oferta (máx. del miércoles y ex-soporte).</div>
+      <div class="zone zone-demand"><b class="tag-g">$82.80-84.00</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">$78.00-82.80</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Neutral-bajista — rebote bajo $87.5; &gt; $87.5 apunta a $90; &lt; $83.0 abre $80.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; $90.20 neutraliza el sesgo bajista; &lt; $78.00 abre $75.</li><li><span class="tag-r">Riesgo:</span> Ormuz/Irán, IEA (superávit 2027), OPEC+, dólar; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- NATGAS -->
+  <div class="panel" id="natgas">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">~$3.940</div>
+      <div class="sub">~$3.94 (ene.; +2.2% según un indicador; martes ~$3.90): sin cierre verificado; EIA y clima como motores. Cierre y rango estimados: valida en tu plataforma.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>$3.920</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>$4.080</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>$4.010</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>$3.850</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>$3.760</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>$4.050</b>R2</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>$3.990</b>R1 / máx. del lunes</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>$3.830</b>S1</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>$3.760</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">$3.990-4.050</b>Oferta.</div>
+      <div class="zone zone-demand"><b class="tag-g">$3.800-3.880</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">$3.600-3.800</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Neutral — rango $3.83-3.99; &gt; $3.99 apunta a $4.05; &lt; $3.83 abre $3.76.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &lt; $3.60 neutraliza; &gt; $4.10 abre $4.30.</li><li><span class="tag-r">Riesgo:</span> Meteorología, GNL, EIA jueves; cifras estimadas.</li></ul></div>
+</div>
+</div>
+  </div>
+</div>
+
+<div class="ic-cat-group" data-cat="indices">
+  <div class="allpanels">
+<!-- US30 -->
+  <div class="panel" id="us30">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">47,914</div>
+      <div class="sub">+0.42% (cierre ~47,914; ~+200 pts): corta 5 caídas seguidas con el rebote de chips; sigue negativo en 2026 y bajo 48,000; el 10Y sube a 4.91%. Cierre de un solo resumen; máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>47,801</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>48,291</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>48,103</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>47,613</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>47,311</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>48,500</b>R2 / mín. del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>47,990</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>47,500</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>47,000</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">47,990-48,300</b>Oferta (48,000 y gap del martes).</div>
+      <div class="zone zone-demand"><b class="tag-g">47,500-47,700</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">46,500-47,500</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista-neutral — bajo 48,300; &lt; 47,500 abre 47,000; &gt; 48,500 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 49,350 neutraliza; &lt; 46,500 abre 45,500.</li><li><span class="tag-r">Riesgo:</span> BCE/BoE jueves, BoJ viernes, vencimiento trimestral, Fed (81% hike enero); máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- SP500 -->
+  <div class="panel" id="sp500">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">6,973</div>
+      <div class="sub">+1.16% (cierre ~6,973; +80 pts): rebote de chips tras mínimo de 52 semanas de Nvidia; recupera casi todo el martes pero sigue bajo 7,000. Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>6,946</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>7,051</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>7,012</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>6,907</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>6,841</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>7,066</b>R2 / cierre del viernes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>6,985</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>6,880</b>S1 / mín. del martes</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>6,800</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">6,985-7,066</b>Oferta (7,000 y cierre del viernes).</div>
+      <div class="zone zone-demand"><b class="tag-g">6,850-6,890</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">6,700-6,850</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista-neutral — rebote bajo 7,000; &lt; 6,880 abre 6,800; &gt; 7,066 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 7,066 neutraliza; &lt; 6,700 abre 6,600.</li><li><span class="tag-r">Riesgo:</span> BCE/BoE jueves, vencimiento trimestral, Nvidia/IA, Fed; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- US100 -->
+  <div class="panel" id="us100">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">~26,110</div>
+      <div class="sub">~+1.5% est. (~26,110; Nasdaq Comp. +1.48%; martes 25,728.48, -0.86%): rebote de chips; cierre y rango estimados (sin dato oficial del NDX).</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>25,970</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>26,470</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>26,290</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>25,790</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>25,470</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>26,330</b>R2 / cierre del viernes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>26,150</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>25,650</b>S1 / mín. del martes</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>25,500</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">26,150-26,330</b>Oferta (cierre del viernes).</div>
+      <div class="zone zone-demand"><b class="tag-g">25,600-25,750</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">25,000-25,600</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Neutral-bajista — rebote bajo 26,330; &lt; 25,650 abre 25,500; &gt; 26,330 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 26,855 neutraliza; &lt; 25,000 abre 24,500.</li><li><span class="tag-r">Riesgo:</span> Nvidia (China), Fed, BCE/BoE; cierre y rango estimados.</li></ul></div>
+</div>
+</div>
+<!-- DAX -->
+  <div class="panel" id="dax">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~24,950</div>
+      <div class="sub">~-0.8% est. (~24,950; martes 25,141.77, -0.85%): quinta sesión a la baja del Stoxx 600; defensa y lujo caen, STMicro +5%; BCE hike esperado hoy. Sin cierre verificado: valida en tu plataforma.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>24,983</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>25,283</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>25,117</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>24,817</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>24,683</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>25,142</b>R2 / cierre del martes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>25,050</b>R1</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>24,850</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>24,700</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">25,050-25,142</b>Oferta (cierre del martes).</div>
+      <div class="zone zone-demand"><b class="tag-g">24,800-24,900</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">24,500-24,800</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo 25,142; &lt; 24,850 abre 24,700; &gt; 25,142 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 25,420 neutraliza; &lt; 24,500 abre 24,000.</li><li><span class="tag-r">Riesgo:</span> BCE 17 dic. (hike), defensa/lujo, Fed; cierre estimado.</li></ul></div>
+</div>
+</div>
+<!-- UK100 -->
+  <div class="panel" id="uk100">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~10,560</div>
+      <div class="sub">~-0.4% est. (~10,560; martes 10,604.86, -1.42%, no ~10,730 como puse): mínimo de 3 semanas; IPC más suave (3.6% a/a, -0.3% m/m); BoE hike esperado hoy. Sin cierre verificado.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>10,563</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>10,653</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>10,607</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>10,517</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>10,473</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>10,730</b>R2 / cierre del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>10,605</b>R1 / cierre del martes</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>10,520</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>10,450</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">10,605-10,730</b>Oferta (cierre del martes y del lunes).</div>
+      <div class="zone zone-demand"><b class="tag-g">10,500-10,550</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">10,400-10,500</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo 10,605; &lt; 10,520 abre 10,450; &gt; 10,730 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 10,730 neutraliza; &lt; 10,400 abre 10,300.</li><li><span class="tag-r">Riesgo:</span> BoE 17 dic. (hike), IPC suave, petróleo +3%; cierre estimado.</li></ul></div>
+</div>
+</div>
+<!-- JAPAN225 -->
+  <div class="panel" id="japan225">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">~58,033</div>
+      <div class="sub">~+0.8% est. (~58,033; martes ~57,590, -0.83%): rebote antes del BoJ (viernes); fuentes difieren; cierre y rango estimados: valida en tu plataforma.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>57,944</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>58,744</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>58,389</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>57,589</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>57,144</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>58,610</b>R2 / máx. del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>58,300</b>R1</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>57,500</b>S1</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>56,500</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">58,070-58,610</b>Oferta (cierre y máx. del lunes).</div>
+      <div class="zone zone-demand"><b class="tag-g">57,300-57,600</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">56,000-57,300</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Neutral-bajista — bajo 58,300; &lt; 57,500 abre 56,500; &gt; 58,610 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 58,610 neutraliza; &lt; 56,000 abre 55,000.</li><li><span class="tag-r">Riesgo:</span> BoJ viernes (hike), yen/intervención (162+), Nvidia; cierre y rango estimados.</li></ul></div>
+</div>
+</div>
+  </div>
+</div>
+
+<div class="ic-cat-group" data-cat="divisas">
+  <div class="allpanels">
+<!-- DXY -->
+  <div class="panel" id="dxy">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">106.35</div>
+      <div class="sub">+0.49% (106.35; máx. de 21 meses): novena subida semanal en marcha; yields al alza y Fed (81% hike enero). Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>106.23</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>106.88</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>106.62</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>105.97</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>105.58</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>106.80</b>R2</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>106.50</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>105.85</b>S1 / ex-resistencia</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>105.40</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">106.40-106.80</b>Oferta (máximo de 21 meses).</div>
+      <div class="zone zone-demand"><b class="tag-g">105.70-105.90</b>Soporte inmediato (106 perdido como resistencia).</div>
+      <div class="zone zone-demand"><b class="tag-g">105.00-105.70</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Alcista — sobre 105.85; &gt; 106.5 apunta a 106.8; &lt; 105.85 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &lt; 105.40 neutraliza; &gt; 106.80 abre 107.4.</li><li><span class="tag-r">Riesgo:</span> BCE/BoE jueves, BoJ viernes, Fed 2027; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- EURUSD -->
+  <div class="panel" id="eurusd">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">1.0668</div>
+      <div class="sub">-0.9% (1.0668; martes ~1.0765): nuevo mínimo del año; el dólar se dispara; BCE hike esperado hoy. Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>1.0698</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>1.0813</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>1.0740</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>1.0625</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>1.0583</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>1.0800</b>R2 / 1.0800</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>1.0770</b>R1 / cierre del martes</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>1.0655</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>1.0600</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">1.0720-1.0800</b>Oferta (ex-soporte y 1.0800).</div>
+      <div class="zone zone-demand"><b class="tag-g">1.0620-1.0660</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">1.0550-1.0620</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo 1.0720; &lt; 1.0655 abre 1.0600; &gt; 1.0770 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 1.0800 neutraliza; &lt; 1.0550 abre 1.0500.</li><li><span class="tag-r">Riesgo:</span> BCE 17 dic. (hike), dólar, Fed; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+<!-- GBPUSD -->
+  <div class="panel" id="gbpusd">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price down">~1.2745</div>
+      <div class="sub">~-0.5% est. (~1.2745; martes ~1.283): nuevo mínimo de 20 meses con IPC más suave y el dólar fuerte; BoE hike esperado hoy. Cierre y rango estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>1.2775</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>1.2895</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>1.2820</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>1.2700</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>1.2655</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>1.2925</b>R2 / máx. del lunes</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>1.2850</b>R1</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>1.2730</b>S1 / mín. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>1.2650</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">1.2800-1.2925</b>Oferta (ex-soporte y máx. del lunes).</div>
+      <div class="zone zone-demand"><b class="tag-g">1.2700-1.2735</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">1.2600-1.2700</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Bajista — bajo 1.2800; &lt; 1.2730 abre 1.2650; &gt; 1.2850 neutraliza.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &gt; 1.2925 neutraliza; &lt; 1.2600 abre 1.2500.</li><li><span class="tag-r">Riesgo:</span> BoE 17 dic. (hike), IPC suave, dólar; cierre estimado.</li></ul></div>
+</div>
+</div>
+<!-- USDJPY -->
+  <div class="panel" id="usdjpy">
+<div class="ic-panel-left">
+<div class="card">
+      <h2>Precio actual</h2>
+      <div class="price">162.23</div>
+      <div class="sub">+0.3% (162.23; martes ~161.77): nuevo máximo; dólar y yields al alza; vigilancia de intervención del MoF; BoJ decide el viernes. Máx./mín. estimados.</div>
+    </div>
+<div class="card">
+      <h2>Punto de pivote (aprox.)</h2>
+      <div class="pivot-wrap">
+        <div class="pivot-pp"><span>PP</span><b>162.14</b></div>
+        <div class="pivot-grid">
+          <div class="lvl"><span class="tag-r">R2</span><b>162.94</b></div>
+          <div class="lvl"><span class="tag-r">R1</span><b>162.59</b></div>
+          <div class="lvl"><span class="tag-g">S1</span><b>161.79</b></div>
+          <div class="lvl"><span class="tag-g">S2</span><b>161.34</b></div>
+        </div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Soportes/resistencias intradía</h2>
+      <div class="intraday">
+        <div class="lvl"><span class="tag-r">R2</span><b>163.00</b>R2 / zona de intervención</div>
+        <div class="lvl"><span class="tag-r">R1</span><b>162.50</b>R1 / máx. del miércoles</div>
+        <div class="lvl"><span class="tag-g">S1</span><b>161.70</b>S1</div>
+        <div class="lvl"><span class="tag-g">S2</span><b>161.00</b>S2</div>
+      </div>
+    </div>
+<div class="card">
+      <h2>Zonas de oferta / demanda</h2>
+      <div class="zone zone-supply"><b class="tag-r">162.50-163.00</b>Oferta (zona de intervención del MoF).</div>
+      <div class="zone zone-demand"><b class="tag-g">161.60-161.90</b>Soporte inmediato.</div>
+      <div class="zone zone-demand"><b class="tag-g">160.80-161.60</b>Demanda mayor.</div>
+    </div>
+</div>
+<div class="ic-panel-right">
+<div class="card"><h2>Sesgo</h2><ul><li>Alcista con riesgo de intervención — sobre 161.7; &gt; 162.5 apunta a 163; &lt; 161.7 abre 161.</li></ul></div>
+<div class="card risk"><h2>Riesgo</h2><ul><li><span class="tag-r">Invalidación:</span> Cierre &lt; 160.80 neutraliza; &gt; 163.00 abre 164 (intervención probable).</li><li><span class="tag-r">Riesgo:</span> BoJ viernes (hike), intervención del MoF (162+), Fed, 10Y 4.91%; máx./mín. estimados.</li></ul></div>
+</div>
+</div>
+  </div>
+</div>
+
+</div>
+</div>
+
+<div class="foot">Informe generado con datos de mercado en vivo · Solo referencia, no es consejo financiero.</div>
+</div>
+
+<script>
+  const buttons = document.querySelectorAll('.tab-btn');
+  const panels = document.querySelectorAll('.panel');
+  buttons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      buttons.forEach(b => b.classList.remove('active'));
+      panels.forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    });
+  });
+</script>
+
+<script src="./js/data.js" defer></script>
+<script src="./js/main.js" defer></script>
+
+<script>
+  document.querySelectorAll('.ic-cat-btn').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var item = btn.closest('.ic-cat-item');
+      var cat = btn.dataset.cat;
+
+      document.querySelectorAll('.ic-cat-item').forEach(function (it) { it.classList.remove('open'); });
+      document.querySelectorAll('.ic-cat-group').forEach(function (g) { g.classList.remove('active'); });
+
+      item.classList.add('open');
+      var group = document.querySelector('.ic-cat-group[data-cat="' + cat + '"]');
+      if (!group) return;
+      group.classList.add('active');
+
+      if (!group.querySelector('.panel.active')) {
+        var firstTab = item.querySelector('.tab-btn');
+        if (firstTab) {
+          document.querySelectorAll('.tab-btn').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+          firstTab.classList.add('active');
+          var firstPanel = document.getElementById(firstTab.dataset.tab);
+          if (firstPanel) firstPanel.classList.add('active');
+        }
+      }
+    });
+  });
+</script>
+
+</body>
+</html>
