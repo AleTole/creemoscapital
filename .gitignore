@@ -47,3 +47,4 @@ src/data/calendario.json
 
 # Copias de seguridad del sitio que genera "subir_previa.py --oficial" (quedan en tu PC, no en git)
 respaldo-sitio-*/
+respaldo-ftp/
